@@ -196,9 +196,13 @@ pub(crate) fn new_session_info(
 
         parts.push(Box::new(PlainHistoryCell { lines: help_lines }));
     } else {
+        // `show_fast_status` doubles as the existing "Fast is available" signal for
+        // the tooltip picker. Also suppress the tip when the session is already Fast.
+        let give_fast_tooltip = show_fast_status
+            && !config.features.enabled(codex_features::Feature::FastMode);
         if config.show_tooltips
             && let Some(tooltips) = tooltip_override
-                .or_else(|| tooltips::get_tooltip(auth_plan, show_fast_status))
+                .or_else(|| tooltips::get_tooltip(auth_plan, give_fast_tooltip))
                 .map(|tip| TooltipHistoryCell::new(tip, &config.cwd))
         {
             parts.push(Box::new(tooltips));
